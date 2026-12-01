@@ -463,8 +463,11 @@
     var dd = $('[data-dd]');
     if (!e.target.closest('[data-dd]')) dd.classList.remove('is-open');
     if (!t) return;
-    if (t.matches('a[href$="#calc"],a[href$="#zayavka"],[data-fmt],[data-of-order],[data-open-drawer]'))
-      goal('ktg_cta', { place: t.matches('[data-cart]') ? 'cart' : t.matches('[data-fmt]') ? 'formats' : t.closest('.ktg-hero') ? 'hero' : (t.closest('section') || {}).id || '' });
+    if (t.matches('a[href$="#calc"],a[href$="#zayavka"],[data-fmt],[data-of-order],[data-open-drawer]')) {
+      var place = t.matches('[data-cart]') ? 'cart' : t.matches('[data-fmt]') ? 'formats' : t.closest('.ktg-hero') ? 'hero' : (t.closest('section') || {}).id || '';
+      goal('ktg_cta', { place: place });
+      goal(t.matches('a[href$="#calc"],[data-fmt]') ? 'lp_nav' : 'lp_want', { place: place });
+    }
     if (t.matches('[data-fmt]')) { goCalc(t.dataset.fmt); return; }
     if (t.matches('[data-fmt-set]')) { state.fmt = t.dataset.fmtSet; renderFormats(); renderSum(); return; }
     if (t.matches('[data-lvl]')) { state.lvl = t.dataset.lvl; renderFormats(); renderSum(); return; }
