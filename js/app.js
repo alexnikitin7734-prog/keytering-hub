@@ -161,7 +161,7 @@
 
   function itemCard(it) {
     return '<div class="ktg-item" data-id="' + it.id + '"><div class="ktg-item__img" data-qv-open><img src="' + it.i + '" alt="" loading="lazy"></div>' +
-      '<div class="ktg-item__body"><div class="ktg-item__name" data-qv-open>' + it.n + '</div>' + (it.st ? '<small class="ktg-item__st">' + (it.bar ? 'бар с барменом' : 'станция с поваром') + (it.fee ? ', от ' + it.min + ' гостей' : ', от 30 порций') + '</small>' : '') + '<div class="ktg-item__row"><span class="ktg-item__price">' + it.p + '</span>' +
+      '<div class="ktg-item__body"><div class="ktg-item__name" data-qv-open>' + it.n + '</div>' + (it.st ? '<small class="ktg-item__st">' + (it.bar ? 'бар с барменом' : 'станция с поваром') + (it.fee && it.bar ? ', от ' + it.min + ' гостей' : ', от ' + (it.min || 30) + ' порций') + '</small>' : '') + '<div class="ktg-item__row"><span class="ktg-item__price">' + it.p + '</span>' +
       '<button type="button" class="ktg-pick' + (isPicked(it.id) ? ' is-on' : '') + '" data-pick aria-label="В подборку">' + (isPicked(it.id) ? TICK.replace(/12/g, '18') : PLUS) + '</button></div></div></div>';
   }
 
@@ -379,9 +379,9 @@
   function renderStation() {
     var st = $('[data-qv-st]'), it = stq.it, g = stq.g, sv = it.sv, pp = sv ? sv[stq.v][1] : it.st;
     var chip = function (attr, val, on, label) { return '<button type="button" ' + attr + '="' + val + '"' + (on ? ' class="is-on"' : '') + '>' + label + '</button>'; };
-    var own = STATION_GUESTS.indexOf(g) === -1, mn = it.min || STATION_MIN, kb = !!it.fee;
+    var own = STATION_GUESTS.indexOf(g) === -1, mn = it.min || STATION_MIN, kb = !!(it.fee && it.bar);
     var fee = it.fee || STATION_FEE;  // доставка станций — по калькулятору в корзине, не внутри сбора (Маша, т.21 №594)
-    var who = it.bar ? 'Бар на ' + mn + ' гостей, ' + (kb ? 'доставка, бармен и стойка' : 'бармен и стойка') + ' включены' : 'Станция на ' + STATION_MIN + ' гостей, повар и оборудование включены';
+    var who = it.bar ? 'Бар на ' + mn + ' гостей, ' + (kb ? 'доставка, бармен и стойка' : 'бармен и стойка') + ' включены' : 'Станция на ' + mn + ' гостей, повар и оборудование включены';
     st.innerHTML = (sv ? '<small>' + (it.bar ? 'Вариант' : 'Начинка') + '</small><div class="ktg-qv__chips">' + sv.map(function (x, k) { return chip('data-st-v', k, k === stq.v, x[0]); }).join('') + '</div>' : '') +
       '<small>Сколько гостей</small><div class="ktg-qv__chips">' + STATION_GUESTS.filter(function (n) { return n >= mn; }).map(function (n) { return chip('data-st-g', n, n === g, n); }).join('') +
         '<input type="text" inputmode="numeric" maxlength="4" placeholder="Своё" aria-label="Своё число гостей" data-st-in' + (own ? ' class="is-on" value="' + g + '"' : '') + '></div>' +
